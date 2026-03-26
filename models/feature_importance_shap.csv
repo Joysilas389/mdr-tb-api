@@ -1,0 +1,16 @@
+feature,mean_abs_shap
+treatment_history_Re_entry,0.03276954923278635
+smear_result_Positive,0.016106314215098613
+alcohol_use_Yes,0.011492491076883824
+sex_Male,0.009851996093320516
+treatment_history_Relapse,0.00928793439843178
+culture_result_Positive,0.006371735512093379
+hiv_status_Positive,0.005920760696505733
+tb_form_Extrapulmonary,0.005896757142860767
+illicit_drugs_Yes,0.004057028062512015
+tb_form_Pulmonary,0.0034868214898690925
+smoking_Yes,0.0021730558604311557
+chest_xray_Suspicious,0.00195122186316718
+chest_xray_Other,0.0008724693147614855
+age,0.0005003181983006538
+diabetes_Yes,0.0

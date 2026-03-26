@@ -1,0 +1,142 @@
+{
+  "project": "Explainable ML-Based Prediction of MDR-TB",
+  "author": "Dr. Silas Joy Agbesi, MBChB",
+  "institution": "Akim Oda Government Hospital, Eastern Region, Ghana",
+  "email": "Agbesi.Silas@ghs.gov.gh",
+  "dataset": "Brazilian SINAN-TB (2001-2020)",
+  "dataset_source": "Mendeley Data (DOI: 10.17632/fkpfd5b9n9.5)",
+  "outcome_definition": "MDR-TB (TEST_SENSI=6) vs Drug-Sensitive (TEST_SENSI=1)",
+  "total_sinan_records": 1712205,
+  "dst_tested": 77467,
+  "mdr_tb_cases": 9363,
+  "sensitive_cases": 2695,
+  "balanced_sample": 5384,
+  "n_per_class": 2692,
+  "train_size": 4308,
+  "test_size": 1077,
+  "n_features_encoded": 15,
+  "feature_names": [
+    "age",
+    "sex_Male",
+    "hiv_status_Positive",
+    "treatment_history_Re_entry",
+    "treatment_history_Relapse",
+    "smear_result_Positive",
+    "diabetes_Yes",
+    "alcohol_use_Yes",
+    "smoking_Yes",
+    "illicit_drugs_Yes",
+    "tb_form_Extrapulmonary",
+    "tb_form_Pulmonary",
+    "chest_xray_Other",
+    "chest_xray_Suspicious",
+    "culture_result_Positive"
+  ],
+  "n_models": 6,
+  "best_model": "Logistic Regression",
+  "best_auc": 0.5939,
+  "all_results": {
+    "Logistic Regression": {
+      "test_auc_roc": 0.5939,
+      "cv_auc_mean": 0.56,
+      "cv_auc_std": 0.014,
+      "test_accuracy": 0.5682,
+      "test_sensitivity": 0.6766,
+      "test_specificity": 0.4601,
+      "test_precision": 0.5557,
+      "test_f1": 0.6102,
+      "test_brier_score": 0.2434,
+      "test_avg_precision": 0.6011,
+      "best_params": {
+        "solver": "saga",
+        "penalty": "l2",
+        "C": "100"
+      }
+    },
+    "Naive Bayes": {
+      "test_auc_roc": 0.585,
+      "cv_auc_mean": 0.566,
+      "cv_auc_std": 0.0122,
+      "test_accuracy": 0.5515,
+      "test_sensitivity": 0.2918,
+      "test_specificity": 0.8108,
+      "test_precision": 0.6062,
+      "test_f1": 0.394,
+      "test_brier_score": 0.285,
+      "test_avg_precision": 0.5901,
+      "best_params": {
+        "var_smoothing": "1e-05"
+      }
+    },
+    "LightGBM": {
+      "test_auc_roc": 0.583,
+      "cv_auc_mean": 0.5529,
+      "cv_auc_std": 0.0163,
+      "test_accuracy": 0.5422,
+      "test_sensitivity": 0.6803,
+      "test_specificity": 0.4045,
+      "test_precision": 0.5328,
+      "test_f1": 0.5976,
+      "test_brier_score": 0.2441,
+      "test_avg_precision": 0.5918,
+      "best_params": {
+        "num_leaves": "31",
+        "n_estimators": "200",
+        "max_depth": "3",
+        "learning_rate": "0.01"
+      }
+    },
+    "Random Forest": {
+      "test_auc_roc": 0.587,
+      "cv_auc_mean": 0.5639,
+      "cv_auc_std": 0.0143,
+      "test_accuracy": 0.5655,
+      "test_sensitivity": 0.6524,
+      "test_specificity": 0.4787,
+      "test_precision": 0.5554,
+      "test_f1": 0.6,
+      "test_brier_score": 0.2458,
+      "test_avg_precision": 0.5934,
+      "best_params": {
+        "n_estimators": "300",
+        "min_samples_split": "2",
+        "max_features": "log2",
+        "max_depth": "3"
+      }
+    },
+    "XGBoost": {
+      "test_auc_roc": 0.5661,
+      "cv_auc_mean": 0.5529,
+      "cv_auc_std": 0.0248,
+      "test_accuracy": 0.5357,
+      "test_sensitivity": 0.6208,
+      "test_specificity": 0.4508,
+      "test_precision": 0.5302,
+      "test_f1": 0.5719,
+      "test_brier_score": 0.2462,
+      "test_avg_precision": 0.5779,
+      "best_params": {
+        "scale_pos_weight": "1",
+        "n_estimators": "100",
+        "max_depth": "5",
+        "learning_rate": "0.01"
+      }
+    },
+    "SVM": {
+      "test_auc_roc": 0.5563,
+      "cv_auc_mean": 0.5569,
+      "cv_auc_std": 0.0115,
+      "test_accuracy": 0.5292,
+      "test_sensitivity": 0.6134,
+      "test_specificity": 0.4453,
+      "test_precision": 0.5246,
+      "test_f1": 0.5656,
+      "test_brier_score": 0.2478,
+      "test_avg_precision": 0.5825,
+      "best_params": {
+        "kernel": "rbf",
+        "C": "1"
+      }
+    }
+  }
+}

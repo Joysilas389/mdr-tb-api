@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a3d2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="MDR-TB Risk Predictor — Explainable ML Clinical Decision Support Tool">
+<title>MDR-TB Risk Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f4f1eb;--surface:#fff;--text:#1a1a1a;--muted:#6b6b6b;--green:#0a3d2a;--green-light:#e6f0eb;--red:#8b1a1a;--red-light:#fbe8e8;--amber:#7a4400;--amber-light:#fff4e0;--blue:#1a4a7a;--blue-light:#e4eef8;--radius:10px;--shadow:0 1px 12px rgba(0,0,0,0.06);--serif:'Source Serif 4',Georgia,serif;--sans:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace}
+html{font-family:var(--sans);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+.nav{background:var(--green);padding:14px 20px;position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:12px}
+.nav-mark{width:34px;height:34px;background:rgba(255,255,255,0.12);border-radius:8px;display:grid;place-items:center;font-family:var(--serif);font-size:15px;font-weight:700;color:#fff}
+.nav h1{color:#fff;font-size:16px;font-weight:600;font-family:var(--sans)}
+.nav small{color:rgba(255,255,255,0.65);font-size:10.5px;display:block;margin-top:1px;text-transform:uppercase;letter-spacing:0.3px}
+.container{max-width:500px;margin:0 auto;padding:14px 16px}
+.card{background:var(--surface);border-radius:var(--radius);padding:18px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,0.04)}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.card-icon{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.card-header h2{font-size:13px;font-weight:700}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.6px}
+.field select,.field input{width:100%;padding:11px 12px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;font-family:var(--sans);background:var(--bg);transition:border-color 0.2s}
+.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%236b6b6b' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.field select:focus,.field input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(10,61,42,0.08)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:15px;font-weight:600;font-family:var(--sans);cursor:pointer;transition:all 0.2s}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 2px 10px rgba(10,61,42,0.25)}
+.btn-primary:active{transform:scale(0.98)}
+.btn-outline{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.result{display:none;animation:slideUp 0.35s ease-out}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.prob-display{font-family:var(--mono);font-size:40px;font-weight:600;letter-spacing:-2px;line-height:1}
+.prob-label{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+.risk-badge{display:inline-flex;padding:8px 16px;border-radius:50px;font-size:12px;font-weight:700;letter-spacing:0.5px}
+.risk-low{background:var(--green-light);color:var(--green)}.risk-mod{background:var(--amber-light);color:var(--amber)}.risk-high{background:var(--red-light);color:var(--red)}
+.risk-meter{height:6px;border-radius:3px;background:#e8e5df;margin:14px 0;overflow:hidden}
+.risk-meter-fill{height:100%;border-radius:3px;transition:width 0.7s cubic-bezier(0.4,0,0.2,1)}
+.shap-item{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px}
+.shap-name{width:115px;text-align:right;color:var(--muted);flex-shrink:0;font-size:10.5px}
+.shap-bar-wrap{flex:1;height:16px;background:#f0ede7;border-radius:3px;overflow:hidden}
+.shap-bar{height:100%;border-radius:3px;transition:width 0.5s ease-out;min-width:2px}
+.shap-bar.pos{background:var(--red);opacity:0.55}.shap-bar.neg{background:var(--green);opacity:0.55}
+.shap-value{width:48px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.rec{padding:12px 14px;border-radius:8px;margin-top:10px;font-size:12.5px;line-height:1.5;display:flex;gap:8px}
+.disclaimer{background:#f0ede7;border:1px dashed #ccc8be;border-radius:8px;padding:12px;font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:12px}
+.footer{text-align:center;padding:20px 16px;font-size:10.5px;color:var(--muted);line-height:1.6}
+.loading{display:none;text-align:center;padding:28px}
+.spinner{width:32px;height:32px;border:2.5px solid #e0e0e0;border-top-color:var(--green);border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:#fff;padding:10px 20px;border-radius:8px;font-size:12px;opacity:0;transition:all 0.3s;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.api-status{font-size:9px;padding:3px 6px;border-radius:4px;margin-left:auto}
+.api-online{background:rgba(255,255,255,0.15);color:#8f8}
+.api-offline{background:rgba(255,255,255,0.15);color:#f88}
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="nav-mark">TB</div>
+<div><h1>MDR-TB Risk Predictor</h1><small>Explainable ML Clinical Decision Support</small></div>
+<div class="api-status" id="apiStatus">checking...</div>
+</nav>
+<div class="container">
+<div class="card" style="background:var(--green);color:#fff;border:none;padding:14px 18px">
+<div style="font-size:12.5px;line-height:1.6;opacity:0.9">Enter patient clinical data to estimate multidrug-resistant tuberculosis (MDR-TB) risk. Model trained on Brazilian SINAN-TB dataset (n=5,384).</div>
+</div>
+
+<div class="card">
+<div class="card-header"><div class="card-icon" style="background:var(--blue-light);color:var(--blue)">&#x1F464;</div><div><h2>Demographics</h2></div></div>
+<div class="row">
+<div class="field"><label>Age (years)</label><input type="number" id="age" min="1" max="110" placeholder="e.g. 38"></div>
+<div class="field"><label>Sex</label><select id="sex"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+</div></div>
+
+<div class="card">
+<div class="card-header"><div class="card-icon" style="background:var(--green-light);color:var(--green)">&#x1FA7A;</div><div><h2>Clinical Information</h2></div></div>
+<div class="field"><label>HIV Status</label><select id="hiv"><option value="">Select</option><option>Negative</option><option>Positive</option><option>Unknown</option></select></div>
+<div class="field"><label>Treatment History</label><select id="tx"><option value="">Select</option><option value="New">New case</option><option value="Relapse">Relapse</option><option value="Re_entry">Re-entry after abandonment</option></select></div>
+<div class="row">
+<div class="field"><label>Sputum Smear</label><select id="smear"><option value="">Select</option><option>Negative</option><option>Positive</option></select></div>
+<div class="field"><label>Culture Result</label><select id="culture"><option value="">Select</option><option>Negative</option><option>Positive</option></select></div>
+</div>
+<div class="row">
+<div class="field"><label>Diabetes</label><select id="diabetes"><option value="">Select</option><option>No</option><option>Yes</option></select></div>
+<div class="field"><label>Chest X-ray</label><select id="xray"><option value="">Select</option><option>Normal</option><option>Suspicious</option><option>Other</option></select></div>
+</div>
+<div class="field"><label>TB Form</label><select id="tbform"><option value="">Select</option><option>Pulmonary</option><option>Extrapulmonary</option><option>Both</option></select></div>
+</div>
+
+<div class="card">
+<div class="card-header"><div class="card-icon" style="background:var(--amber-light);color:var(--amber)">&#x1F4CB;</div><div><h2>Behavioural / Social</h2></div></div>
+<div class="row">
+<div class="field"><label>Alcohol Use</label><select id="alcohol"><option value="">Select</option><option>No</option><option>Yes</option></select></div>
+<div class="field"><label>Smoking</label><select id="smoking"><option value="">Select</option><option>No</option><option>Yes</option></select></div>
+</div>
+<div class="field"><label>Illicit Drug Use</label><select id="drugs"><option value="">Select</option><option>No</option><option>Yes</option></select></div>
+</div>
+
+<button class="btn btn-primary" onclick="predict()" id="predictBtn">Calculate MDR-TB Risk</button>
+<div class="loading" id="loading"><div class="spinner"></div><div style="font-size:12px;color:var(--muted)">Running prediction model...</div></div>
+
+<div class="result" id="result">
+<div class="card" id="riskCard">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:6px">
+<div><div class="prob-display" id="probDisplay">--</div><div class="prob-label">Probability of MDR-TB</div></div>
+<div class="risk-badge" id="riskBadge">--</div>
+</div>
+<div class="risk-meter"><div class="risk-meter-fill" id="riskMeter"></div></div>
+</div>
+<div class="card">
+<div class="card-header"><div class="card-icon" style="background:var(--blue-light);color:var(--blue)">&#x1F50D;</div><div><h2>Feature Contributions</h2></div></div>
+<div id="shapBars"></div>
+</div>
+<div class="card" id="recCard"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+<button class="btn btn-outline" onclick="resetForm()">New Patient</button>
+<button class="btn btn-outline" onclick="exportReport()">Export Report</button>
+</div>
+</div>
+
+<div class="disclaimer">
+<strong>For Research &amp; Educational Purposes Only.</strong> This tool is not a diagnostic device. All predictions should be confirmed with GeneXpert MTB/RIF and/or phenotypic DST. Model: Logistic Regression, AUC 0.594, trained on SINAN-TB (2001–2020, n=5,384).
+<br><br>Developed by Dr. Silas Joy Agbesi, MBChB · Akim Oda Government Hospital, Eastern Region, Ghana.
+</div>
+</div>
+<div class="footer"><strong style="font-family:var(--serif)">MDR-TB Risk Predictor v2.0</strong><br>Dr. Silas Joy Agbesi, MBChB · Akim Oda Government Hospital, Ghana</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// CONFIGURATION — Update API_URL after deploying backend to Render
+// ══════════════════════════════════════════════════════════════
+const API_URL = 'https://mdr-tb-predictor-api.onrender.com';
+// Fallback: client-side prediction if API unavailable
+let useAPI = false;
+
+// Model weights (fallback for offline use)
+const W={intercept:0.920166,age:-0.007196,sex_Male:-0.103291,hiv_status_Positive:0.102854,treatment_history_Re_entry:-0.468195,treatment_history_Relapse:-0.246961,smear_result_Positive:-0.224924,diabetes_Yes:-0.000342,alcohol_use_Yes:-0.130349,smoking_Yes:0.034250,illicit_drugs_Yes:-0.057343,tb_form_Extrapulmonary:0.338808,tb_form_Pulmonary:-0.108822,chest_xray_Other:-0.481198,chest_xray_Suspicious:-0.134058,culture_result_Positive:-0.326195};
+const AGE_MEAN=39.1038,AGE_STD=15.0728;
+const LABELS={chest_xray_Other:'Other X-ray',treatment_history_Re_entry:'Re-entry Case',tb_form_Extrapulmonary:'Extrapulmonary TB',culture_result_Positive:'Culture Positive',treatment_history_Relapse:'Relapse',smear_result_Positive:'Smear Positive',chest_xray_Suspicious:'Suspicious X-ray',alcohol_use_Yes:'Alcohol Use',tb_form_Pulmonary:'Pulmonary TB',sex_Male:'Male Sex',hiv_status_Positive:'HIV Positive',illicit_drugs_Yes:'Illicit Drug Use',smoking_Yes:'Smoking',diabetes_Yes:'Diabetes',age:'Age'};
+
+function sigmoid(x){return 1/(1+Math.exp(-x))}
+
+// Check API health on load
+async function checkAPI(){
+  const el=document.getElementById('apiStatus');
+  try{
+    const r=await fetch(API_URL+'/health',{signal:AbortSignal.timeout(5000)});
+    if(r.ok){useAPI=true;el.textContent='API online';el.className='api-status api-online'}
+    else throw new Error();
+  }catch{useAPI=false;el.textContent='offline mode';el.className='api-status api-offline'}
+}
+checkAPI();
+
+function getFormData(){
+  return{
+    age:document.getElementById('age').value,
+    sex:document.getElementById('sex').value,
+    hiv_status:document.getElementById('hiv').value,
+    treatment_history:document.getElementById('tx').value,
+    smear_result:document.getElementById('smear').value||'',
+    culture_result:document.getElementById('culture').value||'',
+    diabetes:document.getElementById('diabetes').value||'',
+    chest_xray:document.getElementById('xray').value||'',
+    tb_form:document.getElementById('tbform').value||'',
+    alcohol_use:document.getElementById('alcohol').value||'',
+    smoking:document.getElementById('smoking').value||'',
+    illicit_drugs:document.getElementById('drugs').value||'',
+  };
+}
+
+function clientPredict(data){
+  let logit=W.intercept;const c={};
+  c.age=W.age*((parseFloat(data.age)-AGE_MEAN)/AGE_STD);logit+=c.age;
+  if(data.sex==='Male'){logit+=W.sex_Male;c.sex_Male=W.sex_Male}
+  if(data.hiv_status==='Positive'){logit+=W.hiv_status_Positive;c.hiv_status_Positive=W.hiv_status_Positive}
+  if(data.treatment_history==='Re_entry'){logit+=W.treatment_history_Re_entry;c.treatment_history_Re_entry=W.treatment_history_Re_entry}
+  if(data.treatment_history==='Relapse'){logit+=W.treatment_history_Relapse;c.treatment_history_Relapse=W.treatment_history_Relapse}
+  if(data.smear_result==='Positive'){logit+=W.smear_result_Positive;c.smear_result_Positive=W.smear_result_Positive}
+  if(data.culture_result==='Positive'){logit+=W.culture_result_Positive;c.culture_result_Positive=W.culture_result_Positive}
+  if(data.diabetes==='Yes'){logit+=W.diabetes_Yes;c.diabetes_Yes=W.diabetes_Yes}
+  if(data.chest_xray==='Suspicious'){logit+=W.chest_xray_Suspicious;c.chest_xray_Suspicious=W.chest_xray_Suspicious}
+  if(data.chest_xray==='Other'){logit+=W.chest_xray_Other;c.chest_xray_Other=W.chest_xray_Other}
+  if(data.tb_form==='Pulmonary'){logit+=W.tb_form_Pulmonary;c.tb_form_Pulmonary=W.tb_form_Pulmonary}
+  if(data.tb_form==='Extrapulmonary'){logit+=W.tb_form_Extrapulmonary;c.tb_form_Extrapulmonary=W.tb_form_Extrapulmonary}
+  if(data.alcohol_use==='Yes'){logit+=W.alcohol_use_Yes;c.alcohol_use_Yes=W.alcohol_use_Yes}
+  if(data.smoking==='Yes'){logit+=W.smoking_Yes;c.smoking_Yes=W.smoking_Yes}
+  if(data.illicit_drugs==='Yes'){logit+=W.illicit_drugs_Yes;c.illicit_drugs_Yes=W.illicit_drugs_Yes}
+  const prob=sigmoid(logit);
+  return{probability:prob,percentage:+(prob*100).toFixed(1),risk_category:prob>=0.7?'HIGH':prob>=0.5?'MODERATE':'LOW',
+    contributions:Object.entries(c).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(([k,v])=>({feature:LABELS[k]||k,feature_key:k,contribution:+v.toFixed(4)}))};
+}
+
+async function predict(){
+  const data=getFormData();
+  if(!data.age||!data.sex||!data.hiv_status||!data.treatment_history){showToast('Please complete Age, Sex, HIV Status, and Treatment History');return}
+
+  document.getElementById('loading').style.display='block';
+  document.getElementById('result').style.display='none';
+  document.getElementById('predictBtn').style.display='none';
+
+  let result;
+  if(useAPI){
+    try{
+      const r=await fetch(API_URL+'/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      result=await r.json();
+    }catch{result=clientPredict(data)}
+  }else{result=clientPredict(data)}
+
+  renderResult(result);
+}
+
+function renderResult(r){
+  const pct=r.percentage||+(r.probability*100).toFixed(1);
+  const risk=r.risk_category;
+  let rc,mc;
+  if(risk==='HIGH'){rc='risk-high';mc='#8b1a1a'}else if(risk==='MODERATE'){rc='risk-mod';mc='#7a4400'}else{rc='risk-low';mc='#0a3d2a'}
+
+  document.getElementById('probDisplay').textContent=pct+'%';
+  document.getElementById('riskBadge').textContent=risk+' RISK';
+  document.getElementById('riskBadge').className='risk-badge '+rc;
+  document.getElementById('riskMeter').style.width=pct+'%';
+  document.getElementById('riskMeter').style.background=mc;
+
+  const contribs=r.contributions||[];
+  const mx=Math.max(...contribs.map(c=>Math.abs(c.contribution)),0.01);
+  let bh='';
+  contribs.slice(0,10).forEach(c=>{
+    const w=(Math.abs(c.contribution)/mx*100).toFixed(0);
+    const cls=c.contribution>0?'pos':'neg';
+    const sg=c.contribution>0?'+':'';
+    bh+=`<div class="shap-item"><div class="shap-name">${c.feature}</div><div class="shap-bar-wrap"><div class="shap-bar ${cls}" style="width:${w}%"></div></div><div class="shap-value">${sg}${c.contribution.toFixed(3)}</div></div>`;
+  });
+  document.getElementById('shapBars').innerHTML=bh||'<div style="text-align:center;color:var(--muted);padding:10px">Baseline prediction</div>';
+
+  let rh;
+  if(risk==='HIGH')rh='<div class="rec" style="background:var(--red-light)"><div>&#x26A0;&#xFE0F;</div><div><strong>High Risk of MDR-TB</strong><br>Recommend immediate GeneXpert MTB/RIF and DST referral.</div></div>';
+  else if(risk==='MODERATE')rh='<div class="rec" style="background:var(--amber-light)"><div>&#x26A1;</div><div><strong>Moderate Risk of MDR-TB</strong><br>Recommend GeneXpert testing. Monitor treatment response closely.</div></div>';
+  else rh='<div class="rec" style="background:var(--green-light)"><div>&#x2713;</div><div><strong>Low Risk of MDR-TB</strong><br>Standard first-line treatment per national guidelines.</div></div>';
+  document.getElementById('recCard').innerHTML=rh;
+
+  document.getElementById('loading').style.display='none';
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+
+function resetForm(){document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);document.querySelectorAll('input').forEach(i=>i.value='');document.getElementById('result').style.display='none';document.getElementById('predictBtn').style.display='block';window.scrollTo({top:0,behavior:'smooth'})}
+
+function exportReport(){
+  const data=getFormData();
+  const prob=document.getElementById('probDisplay').textContent;
+  const risk=document.getElementById('riskBadge').textContent;
+  const text=`MDR-TB Risk Assessment Report\n${'='.repeat(40)}\nDate: ${new Date().toLocaleString()}\n\nPatient Data:\n  Age: ${data.age}\n  Sex: ${data.sex}\n  HIV Status: ${data.hiv_status}\n  Treatment History: ${data.treatment_history}\n  Smear: ${data.smear_result||'Not provided'}\n  Culture: ${data.culture_result||'Not provided'}\n  Diabetes: ${data.diabetes||'Not provided'}\n  Chest X-ray: ${data.chest_xray||'Not provided'}\n  TB Form: ${data.tb_form||'Not provided'}\n  Alcohol Use: ${data.alcohol_use||'Not provided'}\n  Smoking: ${data.smoking||'Not provided'}\n  Illicit Drugs: ${data.illicit_drugs||'Not provided'}\n\nPrediction:\n  MDR-TB Probability: ${prob}\n  Risk Category: ${risk}\n  Model: Logistic Regression (AUC 0.594)\n\nDISCLAIMER: For research and educational purposes only.\nDeveloped by Dr. Silas Joy Agbesi, MBChB\nAkim Oda Government Hospital, Ghana`;
+
+  const blob=new Blob([text],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`MDR_TB_Report_${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+  showToast('Report downloaded');
+}
+
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+</script>
+</body>
+</html>

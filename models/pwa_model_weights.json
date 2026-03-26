@@ -1,0 +1,18 @@
+{
+  "intercept": 0.920166,
+  "age": -0.007196,
+  "sex_Male": -0.103291,
+  "hiv_status_Positive": 0.102854,
+  "treatment_history_Re_entry": -0.468195,
+  "treatment_history_Relapse": -0.246961,
+  "smear_result_Positive": -0.224924,
+  "diabetes_Yes": -0.000342,
+  "alcohol_use_Yes": -0.130349,
+  "smoking_Yes": 0.03425,
+  "illicit_drugs_Yes": -0.057343,
+  "tb_form_Extrapulmonary": 0.338808,
+  "tb_form_Pulmonary": -0.108822,
+  "chest_xray_Other": -0.481198,
+  "chest_xray_Suspicious": -0.134058,
+  "culture_result_Positive": -0.326195
+}
