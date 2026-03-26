@@ -2,6 +2,8 @@
 
 **Explainable Machine Learning-Based Prediction of Multidrug-Resistant Tuberculosis Using Clinical and Epidemiological Variables in a Resource-Limited Setting**
 
+**🔗 Live App:** [drtbpredictor.netlify.app](https://drtbpredictor.netlify.app) | **API:** [mdr-tb-predictor-api.onrender.com](https://mdr-tb-predictor-api.onrender.com/health)
+
 A web-based clinical decision support tool that predicts MDR-TB risk using 12 clinical and epidemiological variables available at district-level health facilities. Built with a Logistic Regression model trained on the Brazilian SINAN-TB dataset (n=5,384; AUC=0.594).
 
 > **For Research and Educational Purposes Only.** This tool is not a diagnostic device and must not replace clinical judgment or confirmatory drug susceptibility testing.
